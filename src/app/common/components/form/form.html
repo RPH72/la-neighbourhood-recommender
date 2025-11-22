@@ -1,0 +1,160 @@
+<div class="flex items-center justify-center p-4 min-h-auto w-full">
+
+  <!-- MAIN CONTAINER -->
+  <div class="w-full max-w-4xl p-8 bg-gray-800 rounded-3xl shadow-2xl border border-gray-700 transition-all duration-500">
+
+    <h2 class="text-3xl font-extrabold text-white mb-2 text-center">
+      Configure Your Preferences
+    </h2>
+    <p class="text-md text-gray-400 mb-8 text-center">
+      Adjust the parameters to find your optimal area in L.A.
+    </p>
+
+    <form (ngSubmit)="onSubmit()" class="flex flex-col gap-8">
+
+      <!-- SECTION 1: VIBE & ENVIRONMENT -->
+      <div class="space-y-6">
+        <h3 class="text-xl text-orange-500 font-bold border-b border-gray-700 pb-2">Environment & Atmosphere</h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Noise -->
+          <div>
+            <div class="flex justify-between text-gray-300 mb-2">
+              <span class="font-medium">Noise</span>
+              <span class="text-orange-400 text-xs">{{ noiseLabel }}</span>
+            </div>
+            <input type="range" min="0" max="10" step="1" [(ngModel)]="criteria.noiseTolerance" name="noise"
+              class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-orange-500">
+          </div>
+
+          <!-- Density -->
+          <div>
+            <div class="flex justify-between text-gray-300 mb-2">
+              <span class="font-medium">Density</span>
+              <span class="text-orange-400 text-xs">{{ densityLabel }}</span>
+            </div>
+            <input type="range" min="0" max="10" step="1" [(ngModel)]="criteria.urbanDensity" name="density"
+              class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-orange-500">
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 2: PRIORITIES -->
+      <div class="space-y-6">
+        <h3 class="text-xl text-orange-500 font-bold border-b border-gray-700 pb-2">Priorities</h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+             <label class="block text-gray-300 mb-2 text-sm">Safety</label>
+             <input type="range" min="0" max="10" [(ngModel)]="criteria.safetyPriority" name="safety"
+               class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-orange-500">
+          </div>
+
+          <div>
+            <label class="block text-gray-300 mb-2 text-sm">Budget</label>
+            <div class="flex gap-2">
+              <label class="flex-1 cursor-pointer">
+                <input type="radio" name="budget" [value]="1" [(ngModel)]="criteria.budgetLevel" class="peer sr-only">
+                <div class="p-2 rounded-lg bg-gray-900 text-gray-400 text-xs text-center border border-transparent peer-checked:border-orange-500 peer-checked:text-white transition-all">
+                  Low
+                </div>
+              </label>
+              <label class="flex-1 cursor-pointer">
+                <input type="radio" name="budget" [value]="2" [(ngModel)]="criteria.budgetLevel" class="peer sr-only">
+                <div class="p-2 rounded-lg bg-gray-900 text-gray-400 text-xs text-center border border-transparent peer-checked:border-orange-500 peer-checked:text-white transition-all">
+                  Medium
+                </div>
+              </label>
+              <label class="flex-1 cursor-pointer">
+                <input type="radio" name="budget" [value]="3" [(ngModel)]="criteria.budgetLevel" class="peer sr-only">
+                <div class="p-2 rounded-lg bg-gray-900 text-gray-400 text-xs text-center border border-transparent peer-checked:border-orange-500 peer-checked:text-white transition-all">
+                  High
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 3: CHECKBOXES -->
+      <div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="flex items-center p-3 bg-gray-900 rounded-lg cursor-pointer hover:bg-gray-750">
+            <input type="checkbox" [(ngModel)]="criteria.needsMobilityAccess" name="mobility" class="w-4 h-4 text-orange-500 rounded focus:ring-orange-500 bg-gray-700 border-gray-600">
+            <span class="ml-3 text-gray-300 text-sm">Mobility Access</span>
+          </label>
+          <label class="flex items-center p-3 bg-gray-900 rounded-lg cursor-pointer hover:bg-gray-750">
+            <input type="checkbox" [(ngModel)]="criteria.needsHighSpeedNet" name="net" class="w-4 h-4 text-orange-500 rounded focus:ring-orange-500 bg-gray-700 border-gray-600">
+            <span class="ml-3 text-gray-300 text-sm">High-Speed Internet</span>
+          </label>
+          <label class="flex items-center p-3 bg-gray-900 rounded-lg cursor-pointer hover:bg-gray-750">
+            <input type="checkbox" [(ngModel)]="criteria.isPetFriendly" name="pets" class="w-4 h-4 text-orange-500 rounded focus:ring-orange-500 bg-gray-700 border-gray-600">
+            <span class="ml-3 text-gray-300 text-sm">Pet Friendly</span>
+          </label>
+          <label class="flex items-center p-3 bg-gray-900 rounded-lg cursor-pointer hover:bg-gray-750">
+            <input type="checkbox" [(ngModel)]="criteria.walkable" name="walk" class="w-4 h-4 text-orange-500 rounded focus:ring-orange-500 bg-gray-700 border-gray-600">
+            <span class="ml-3 text-gray-300 text-sm">Walkable</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit"
+        [disabled]="isLoading()"
+        class="mt-2 w-full py-3 rounded-xl text-lg font-bold text-white bg-linear-to-r from-orange-600 to-orange-500 hover:from-orange-500 hover:to-orange-400 transform hover:scale-[1.02] transition duration-200 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed">
+
+        @if (isLoading()) {
+          <span class="animate-pulse">Connecting to server... ⏳</span>
+        } @else {
+          <span>🔍 Calculate Optimal Area</span>
+        }
+      </button>
+
+    </form>
+
+    @if (hasSearched()) {
+      <div class="mt-10 pt-8 border-t border-gray-700 animate-in fade-in slide-in-from-bottom-4 duration-700">
+
+        @if (results().length > 0) {
+          <h3 class="text-2xl font-bold text-center text-white mb-6">Analysis Results</h3>
+
+          <div class="grid grid-cols-1 gap-6">
+            @for (zone of results(); track zone.id) {
+              <div class="bg-gray-900 p-5 rounded-xl border border-gray-600 hover:border-orange-500 transition flex flex-col md:flex-row gap-4">
+
+                <!-- Score -->
+                <div class="flex items-center justify-center md:w-1/4 bg-gray-800 rounded-lg p-4 flex-col">
+                  <span class="text-4xl font-black text-orange-500">{{ zone.score }}%</span>
+                  <span class="text-xs text-gray-400 uppercase tracking-wider">Match</span>
+                </div>
+
+                <!-- Details -->
+                <div class="flex-1">
+                  <h4 class="text-xl font-bold text-white">{{ zone.name }}</h4>
+                  <p class="text-sm text-gray-400 mt-1">
+                    Justification: {{ zone.justification.noiseLevel }} with safety {{ zone.justification.safetyIndex }}.
+                  </p>
+
+                  <div class="mt-3 flex flex-wrap gap-2">
+                    @for (amenity of zone.justification.amenitiesFound; track amenity) {
+                      <span class="px-2 py-1 bg-gray-800 text-gray-300 text-xs rounded border border-gray-700">
+                        {{ amenity }}
+                      </span>
+                    }
+                  </div>
+                </div>
+
+              </div>
+            }
+          </div>
+        } @else if (!isLoading()) {
+          <div class="text-center text-gray-400 py-4">
+            No exact areas were found. Try loosening your criteria.
+          </div>
+        }
+
+      </div>
+    }
+
+  </div>
+</div>

@@ -1,10 +1,19 @@
+// src/app/common/components/layout/layout.ts
 import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router'; // 👈 1. Importa RouterOutlet
+import { Header } from "../../common/components/header/header";
+import { Footer } from "../../common/components/footer/footer";
 
 @Component({
   selector: 'app-layout',
-  imports: [],
+  standalone: true,
+  imports: [
+    RouterOutlet,
+    Header,
+    Footer
+  ],
   templateUrl: './layout.html',
-  styleUrl: './layout.css',
+  styleUrls: ['./layout.css'],
 })
 export class Layout {
 
