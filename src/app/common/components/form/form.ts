@@ -1,58 +1,56 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router'; // Importamos el Router
 import { RecommendationService } from '../../../services/recommendation';
 import { SearchCriteria } from '../../../models/search-criteria';
 
 @Component({
   selector: 'app-form',
+  // Importamos RouterOutlet y RouterLink si se fueran a usar en el template,
+  // pero solo necesitamos Router para navegar programáticamente.
   imports: [FormsModule, CommonModule],
   templateUrl: './form.html',
-  styleUrl: './form.css',
+  styleUrl: './form.css', // Asumo que mantienes el CSS separado
   standalone: true
 })
 export class Form {
+  // Inyección de servicios
   private recommendationService = inject(RecommendationService);
+  private router = inject(Router); // Inyectamos el Router
 
   isLoading = this.recommendationService.isLoading;
-  results = this.recommendationService.results;
-  hasSearched = this.recommendationService.hasSearched;
 
-  // Criterios iniciales con todos los campos de la interfaz SearchCriteria
+  // Criterios iniciales
   criteria: SearchCriteria = {
     // CRITERIOS DE AISLAMIENTO/ENTORNO
-    noiseTolerance: 5,      // 1 (Silencio) a 10 (Ruidoso)
-    urbanDensity: 5,        // 1 (Naturaleza) a 10 (Urbano)
-    safetyPriority: 8,      // 1 (Anonimato) a 10 (Máxima Seguridad)
-
+    noiseTolerance: 5, urbanDensity: 5, safetyPriority: 8,
     // CRITERIOS DE RECURSOS/FINANCIEROS
-    budgetLevel: 5,         // 1 (Económico) a 10 (Lujo)
-    needsHighSpeedNet: true,
-
+    budgetLevel: 5, needsHighSpeedNet: true,
     // CRITERIOS DE ESTILO DE VIDA/MOVILIDAD
-    walkabilityScore: 7,    // 1 (Coche Obligatorio) a 10 (Todo a pie)
-    transport24_7: true,
-    needsMobilityAccess: false,
-
+    walkabilityScore: 7, transport24_7: true, needsMobilityAccess: false,
     // CRITERIOS COMUNITARIOS/SOCIALES
-    communalFocus: 6,       // 1 (Aislado) a 10 (Comunidad fuerte)
-    localBusinessDensity: 8, // 1 (Cadenas) a 10 (Locales/Éticos)
-
+    communalFocus: 6, localBusinessDensity: 8,
     // CRITERIOS DE AMENIDADES ESPECÍFICAS
-    isPetFriendly: true,
-    culturalGastronomic: 7, // 1 (Bajo) a 10 (Epicentro)
-    eliteAmenities: false,
+    isPetFriendly: true, culturalGastronomic: 7, eliteAmenities: false,
   };
 
   get isFormValid(): boolean {
-    return true; // Simple validación, se asume que todos los números están en rango
+    return true; // Simple validación
   }
 
+  // Lógica de envío: Inicia la búsqueda y luego navega a la página de resultados
   onSubmit(): void {
+    // 1. Inicia la búsqueda (asíncrona)
     this.recommendationService.search(this.criteria);
+
+    // 2. Navega inmediatamente a la página de resultados.
+    // La página de resultados (ResultsComponent) se encargará de mostrar el spinner
+    // mientras 'isLoading' sea true.
+    this.router.navigate(['/results']);
   }
 
-  // --- GETTERS DE ETIQUETAS ---
+  // --- GETTERS DE ETIQUETAS (sin cambios) ---
 
   get noiseLabel(): string {
     if (this.criteria.noiseTolerance < 3) return 'Silencio Total (1-2)';

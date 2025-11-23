@@ -1,239 +1,174 @@
 <div class="flex items-center justify-center p-4 min-h-auto w-full">
 
-  <!-- MAIN CONTAINER -->
-  <div class="w-full max-w-4xl p-8 bg-gray-800 rounded-3xl shadow-2xl border border-gray-700 transition-all duration-500">
+<!-- MAIN CONTAINER -->
 
-    <h2 class="text-3xl font-extrabold text-white mb-2 text-center">
-      Configure Your Preferences
-    </h2>
-    <p class="text-md text-gray-400 mb-8 text-center">
-      Adjust the parameters to find your optimal area in L.A. (1 = Mínimo / 10 = Máximo)
-    </p>
+<div class="w-full max-w-4xl p-8 bg-gray-800 rounded-3xl shadow-2xl border border-gray-700 transition-all duration-500">
 
-    <form (ngSubmit)="onSubmit()" class="flex flex-col gap-8">
+<h2 class="text-3xl font-extrabold text-white mb-2 text-center">
+  Configure Your Preferences
+</h2>
+<p class="text-md text-gray-400 mb-8 text-center">
+  Adjust the parameters to find your optimal area in L.A. (1 = Mínimo / 10 = Máximo)
+</p>
 
-      <!-- SECTION 1: VIBE & ENVIRONMENT -->
-      <div class="space-y-6">
-        <h3 class="text-xl text-orange-500 font-bold border-b border-gray-700 pb-2">Ambiente y Entorno (1-10)</h3>
+<form (ngSubmit)="onSubmit()" class="flex flex-col gap-8">
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <!-- Noise Tolerance -->
-          <div>
-            <div class="flex justify-between text-gray-300 mb-2">
-              <span class="font-medium">Tolerancia al Ruido (1=Silencio, 10=Ruidoso)</span>
-              <span class="text-orange-400 text-xs">Valor: {{ criteria.noiseTolerance }} ({{ noiseLabel }})</span>
-            </div>
-            <input type="range" min="1" max="10" step="1" [(ngModel)]="criteria.noiseTolerance" name="noiseTolerance"
-              class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-orange-500">
-          </div>
+  <!-- SECTION 1: VIBE & ENVIRONMENT -->
+  <div class="space-y-6">
+    <h3 class="text-xl text-orange-500 font-bold border-b border-gray-700 pb-2">Ambiente y Entorno (1-10)</h3>
 
-          <!-- Urban Density -->
-          <div>
-            <div class="flex justify-between text-gray-300 mb-2">
-              <span class="font-medium">Densidad Urbana (1=Naturaleza, 10=Ciudad Densa)</span>
-              <span class="text-orange-400 text-xs">Valor: {{ criteria.urbanDensity }} ({{ densityLabel }})</span>
-            </div>
-            <input type="range" min="1" max="10" step="1" [(ngModel)]="criteria.urbanDensity" name="urbanDensity"
-              class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-orange-500">
-          </div>
-
-          <!-- Safety Priority -->
-          <div>
-            <div class="flex justify-between text-gray-300 mb-2">
-              <span class="font-medium">Prioridad de Seguridad (1=Anonimato, 10=Máxima)</span>
-              <span class="text-orange-400 text-xs">Valor: {{ criteria.safetyPriority }} ({{ safetyLabel }})</span>
-            </div>
-            <input type="range" min="1" max="10" step="1" [(ngModel)]="criteria.safetyPriority" name="safetyPriority"
-              class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-orange-500">
-          </div>
-
-          <!-- Cultural/Gastronomic -->
-          <div>
-            <div class="flex justify-between text-gray-300 mb-2">
-              <span class="font-medium">Foco Cultural/Gastronómico (1=Bajo, 10=Epicentro)</span>
-              <span class="text-orange-400 text-xs">Valor: {{ criteria.culturalGastronomic }}</span>
-            </div>
-            <input type="range" min="1" max="10" step="1" [(ngModel)]="criteria.culturalGastronomic" name="culturalGastronomic"
-              class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-orange-500">
-          </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- Noise Tolerance -->
+      <div>
+        <div class="flex justify-between text-gray-300 mb-2">
+          <span class="font-medium">Tolerancia al Ruido (1=Silencio, 10=Ruidoso)</span>
+          <span class="text-orange-400 text-xs">Valor: {{ criteria.noiseTolerance }} ({{ noiseLabel }})</span>
         </div>
+        <input type="range" min="1" max="10" step="1" [(ngModel)]="criteria.noiseTolerance" name="noiseTolerance"
+          class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-orange-500">
       </div>
 
-      <!-- SECTION 2: LIFE STYLE & COMMUNITY -->
-      <div class="space-y-6">
-        <h3 class="text-xl text-orange-500 font-bold border-b border-gray-700 pb-2">Estilo de Vida y Comunidad (1-10)</h3>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-          <!-- Walkability Score -->
-          <div>
-            <div class="flex justify-between text-gray-300 mb-2">
-              <span class="font-medium">Acceso a Pie (1=Coche Obligado, 10=Muy Accesible)</span>
-              <span class="text-orange-400 text-xs">Valor: {{ criteria.walkabilityScore }} ({{ walkabilityLabel }})</span>
-            </div>
-            <input type="range" min="1" max="10" step="1" [(ngModel)]="criteria.walkabilityScore" name="walkabilityScore"
-              class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-orange-500">
-          </div>
-
-          <!-- Communal Focus -->
-          <div>
-            <div class="flex justify-between text-gray-300 mb-2">
-              <span class="font-medium">Foco Comunitario (1=Aislado, 10=Comunidad Fuerte)</span>
-              <span class="text-orange-400 text-xs">Valor: {{ criteria.communalFocus }}</span>
-            </div>
-            <input type="range" min="1" max="10" step="1" [(ngModel)]="criteria.communalFocus" name="communalFocus"
-              class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-orange-500">
-          </div>
-
-          <!-- Local Business Density -->
-          <div>
-            <div class="flex justify-between text-gray-300 mb-2">
-              <span class="font-medium">Densidad Negocios (1=Cadenas, 10=Locales/Éticos)</span>
-              <span class="text-orange-400 text-xs">Valor: {{ criteria.localBusinessDensity }}</span>
-            </div>
-            <input type="range" min="1" max="10" step="1" [(ngModel)]="criteria.localBusinessDensity" name="localBusinessDensity"
-              class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-orange-500">
-          </div>
-
-          <!-- Budget Level (Mapped to 1, 5, 10) -->
-          <div>
-            <label class="block text-gray-300 mb-2 text-sm">Nivel Presupuestario (1=Económico, 10=Lujo/Élite)</label>
-            <div class="flex gap-2">
-              <label class="flex-1 cursor-pointer">
-                <input type="radio" name="budget" [value]="2" [(ngModel)]="criteria.budgetLevel" class="peer sr-only">
-                <div class="p-2 rounded-lg bg-gray-900 text-gray-400 text-xs text-center border border-transparent peer-checked:border-orange-500 peer-checked:text-white transition-all">
-                  Económico (2/10)
-                </div>
-              </label>
-              <label class="flex-1 cursor-pointer">
-                <input type="radio" name="budget" [value]="5" [(ngModel)]="criteria.budgetLevel" class="peer sr-only">
-                <div class="p-2 rounded-lg bg-gray-900 text-gray-400 text-xs text-center border border-transparent peer-checked:border-orange-500 peer-checked:text-white transition-all">
-                  Medio (5/10)
-                </div>
-              </label>
-              <label class="flex-1 cursor-pointer">
-                <input type="radio" name="budget" [value]="9" [(ngModel)]="criteria.budgetLevel" class="peer sr-only">
-                <div class="p-2 rounded-lg bg-gray-900 text-gray-400 text-xs text-center border border-transparent peer-checked:border-orange-500 peer-checked:text-white transition-all">
-                  Lujo (9/10)
-                </div>
-              </label>
-            </div>
-          </div>
+      <!-- Urban Density -->
+      <div>
+        <div class="flex justify-between text-gray-300 mb-2">
+          <span class="font-medium">Densidad Urbana (1=Naturaleza, 10=Ciudad Densa)</span>
+          <span class="text-orange-400 text-xs">Valor: {{ criteria.urbanDensity }} ({{ densityLabel }})</span>
         </div>
+        <input type="range" min="1" max="10" step="1" [(ngModel)]="criteria.urbanDensity" name="urbanDensity"
+          class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-orange-500">
       </div>
 
-      <!-- SECTION 3: CHECKBOXES (Filtros Duros) -->
-      <div class="space-y-6">
-        <h3 class="text-xl text-orange-500 font-bold border-b border-gray-700 pb-2">Requisitos Obligatorios (Filtros)</h3>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-
-          <label class="flex items-center p-3 bg-gray-900 rounded-lg cursor-pointer hover:bg-gray-750">
-            <input type="checkbox" [(ngModel)]="criteria.needsMobilityAccess" name="mobility" class="w-4 h-4 text-orange-500 rounded focus:ring-orange-500 bg-gray-700 border-gray-600">
-            <span class="ml-3 text-gray-300 text-sm">Necesita Acceso de Movilidad</span>
-          </label>
-          <label class="flex items-center p-3 bg-gray-900 rounded-lg cursor-pointer hover:bg-gray-750">
-            <input type="checkbox" [(ngModel)]="criteria.needsHighSpeedNet" name="net" class="w-4 h-4 text-orange-500 rounded focus:ring-orange-500 bg-gray-700 border-gray-600">
-            <span class="ml-3 text-gray-300 text-sm">Necesita Internet de Alta Velocidad</span>
-          </label>
-          <label class="flex items-center p-3 bg-gray-900 rounded-lg cursor-pointer hover:bg-gray-750">
-            <input type="checkbox" [(ngModel)]="criteria.isPetFriendly" name="pets" class="w-4 h-4 text-orange-500 rounded focus:ring-orange-500 bg-gray-700 border-gray-600">
-            <span class="ml-3 text-gray-300 text-sm">Permite Mascotas</span>
-          </label>
-          <label class="flex items-center p-3 bg-gray-900 rounded-lg cursor-pointer hover:bg-gray-750">
-            <input type="checkbox" [(ngModel)]="criteria.transport24_7" name="transport24_7" class="w-4 h-4 text-orange-500 rounded focus:ring-orange-500 bg-gray-700 border-gray-600">
-            <span class="ml-3 text-gray-300 text-sm">Transporte Público 24/7</span>
-          </label>
-          <label class="flex items-center p-3 bg-gray-900 rounded-lg cursor-pointer hover:bg-gray-750">
-            <input type="checkbox" [(ngModel)]="criteria.eliteAmenities" name="eliteAmenities" class="w-4 h-4 text-orange-500 rounded focus:ring-orange-500 bg-gray-700 border-gray-600">
-            <span class="ml-3 text-gray-300 text-sm">Acceso a Servicios de Élite</span>
-          </label>
+      <!-- Safety Priority -->
+      <div>
+        <div class="flex justify-between text-gray-300 mb-2">
+          <span class="font-medium">Prioridad de Seguridad (1=Anonimato, 10=Máxima)</span>
+          <span class="text-orange-400 text-xs">Valor: {{ criteria.safetyPriority }} ({{ safetyLabel }})</span>
         </div>
+        <input type="range" min="1" max="10" step="1" [(ngModel)]="criteria.safetyPriority" name="safetyPriority"
+          class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-orange-500">
       </div>
 
-
-      <!-- Submit Button -->
-      <button type="submit"
-        [disabled]="isLoading()"
-        class="mt-2 w-full py-3 rounded-xl text-lg font-bold text-white bg-linear-to-r from-orange-600 to-orange-500 hover:from-orange-500 hover:to-orange-400 transform hover:scale-[1.02] transition duration-200 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed">
-
-        @if (isLoading()) {
-          <span class="animate-pulse">Connecting to server... ⏳</span>
-        } @else {
-          <span>🔍 Calcular Área Óptima</span>
-        }
-      </button>
-
-    </form>
-
-    @if (hasSearched()) {
-      <div class="mt-10 pt-8 border-t border-gray-700 animate-in fade-in slide-in-from-bottom-4 duration-700">
-
-        @if (results().length > 0) {
-          <h3 class="text-2xl font-bold text-center text-white mb-6">Resultados del Análisis</h3>
-
-          <div class="grid grid-cols-1 gap-6">
-            @for (zone of results(); track zone.id) {
-              <div class="bg-gray-900 p-5 rounded-xl border border-gray-600 hover:border-orange-500 transition">
-
-                <!-- Header & Score -->
-                <div class="flex justify-between items-center pb-3 border-b border-gray-800 mb-3">
-                  <h4 class="text-xl font-bold text-white">{{ zone.name }}</h4>
-                  <div class="flex items-center bg-gray-800 rounded-lg p-2 px-3">
-                    <span class="text-3xl font-black text-orange-500">{{ zone.score }}%</span>
-                    <span class="text-xs text-gray-400 uppercase tracking-wider ml-2">Match</span>
-                  </div>
-                </div>
-
-                <!-- Justification Details -->
-                <div class="space-y-4">
-                  <p class="text-sm font-semibold text-gray-300">{{ zone.justification.score }}</p>
-
-                  <!-- Binary Matches -->
-                  <div class="bg-gray-800 p-3 rounded-lg">
-                    <h5 class="text-md font-semibold text-orange-400 mb-1">Filtros Obligatorios (Binarios)</h5>
-                    <ul class="list-none space-y-1 text-sm text-gray-400">
-                      @for (match of zone.justification.binaryMatches; track match) {
-                        <li [innerHTML]="match"></li>
-                      }
-                    </ul>
-                  </div>
-
-                  <!-- Top Matches -->
-                  @if (zone.justification.matchSummary.length > 0) {
-                    <div class="bg-gray-800 p-3 rounded-lg">
-                      <h5 class="text-md font-semibold text-green-400 mb-1">Criterios de Mayor Coincidencia (Puntos Fuertes)</h5>
-                      <ul class="list-none space-y-1 text-sm text-gray-400">
-                        @for (match of zone.justification.matchSummary; track match) {
-                          <li [innerHTML]="match"></li>
-                        }
-                      </ul>
-                    </div>
-                  }
-
-                  <!-- Top Mismatches -->
-                  @if (zone.justification.mismatchSummary.length > 0) {
-                    <div class="bg-gray-800 p-3 rounded-lg">
-                      <h5 class="text-md font-semibold text-red-400 mb-1">Criterios de Mayor Discrepancia (Puntos Débiles)</h5>
-                      <ul class="list-none space-y-1 text-sm text-gray-400">
-                        @for (mismatch of zone.justification.mismatchSummary; track mismatch) {
-                          <li [innerHTML]="mismatch"></li>
-                        }
-                      </ul>
-                    </div>
-                  }
-                </div>
-              </div>
-            }
-          </div>
-        } @else if (!isLoading()) {
-          <div class="text-center text-gray-400 py-4">
-            No se encontraron áreas que cumplan con todos los requisitos obligatorios. Intente suavizar sus criterios binarios.
-          </div>
-        }
-
+      <!-- Cultural/Gastronomic -->
+      <div>
+        <div class="flex justify-between text-gray-300 mb-2">
+          <span class="font-medium">Foco Cultural/Gastronómico (1=Bajo, 10=Epicentro)</span>
+          <span class="text-orange-400 text-xs">Valor: {{ criteria.culturalGastronomic }}</span>
+        </div>
+        <input type="range" min="1" max="10" step="1" [(ngModel)]="criteria.culturalGastronomic" name="culturalGastronomic"
+          class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-orange-500">
       </div>
-    }
-
+    </div>
   </div>
+
+  <!-- SECTION 2: LIFE STYLE & COMMUNITY -->
+  <div class="space-y-6">
+    <h3 class="text-xl text-orange-500 font-bold border-b border-gray-700 pb-2">Estilo de Vida y Comunidad (1-10)</h3>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+      <!-- Walkability Score -->
+      <div>
+        <div class="flex justify-between text-gray-300 mb-2">
+          <span class="font-medium">Acceso a Pie (1=Coche Obligado, 10=Muy Accesible)</span>
+          <span class="text-orange-400 text-xs">Valor: {{ criteria.walkabilityScore }} ({{ walkabilityLabel }})</span>
+        </div>
+        <input type="range" min="1" max="10" step="1" [(ngModel)]="criteria.walkabilityScore" name="walkabilityScore"
+          class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-orange-500">
+      </div>
+
+      <!-- Communal Focus -->
+      <div>
+        <div class="flex justify-between text-gray-300 mb-2">
+          <span class="font-medium">Foco Comunitario (1=Aislado, 10=Comunidad Fuerte)</span>
+          <span class="text-orange-400 text-xs">Valor: {{ criteria.communalFocus }}</span>
+        </div>
+        <input type="range" min="1" max="10" step="1" [(ngModel)]="criteria.communalFocus" name="communalFocus"
+          class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-orange-500">
+      </div>
+
+      <!-- Local Business Density -->
+      <div>
+        <div class="flex justify-between text-gray-300 mb-2">
+          <span class="font-medium">Densidad Negocios (1=Cadenas, 10=Locales/Éticos)</span>
+          <span class="text-orange-400 text-xs">Valor: {{ criteria.localBusinessDensity }}</span>
+        </div>
+        <input type="range" min="1" max="10" step="1" [(ngModel)]="criteria.localBusinessDensity" name="localBusinessDensity"
+          class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-orange-500">
+      </div>
+
+      <!-- Budget Level (Mapped to 1, 5, 10) -->
+      <div>
+        <label class="block text-gray-300 mb-2 text-sm">Nivel Presupuestario (1=Económico, 10=Lujo/Élite)</label>
+        <div class="flex gap-2">
+          <label class="flex-1 cursor-pointer">
+            <input type="radio" name="budget" [value]="2" [(ngModel)]="criteria.budgetLevel" class="peer sr-only">
+            <div class="p-2 rounded-lg bg-gray-900 text-gray-400 text-xs text-center border border-transparent peer-checked:border-orange-500 peer-checked:text-white transition-all">
+              Económico (2/10)
+            </div>
+          </label>
+          <label class="flex-1 cursor-pointer">
+            <input type="radio" name="budget" [value]="5" [(ngModel)]="criteria.budgetLevel" class="peer sr-only">
+            <div class="p-2 rounded-lg bg-gray-900 text-gray-400 text-xs text-center border border-transparent peer-checked:border-orange-500 peer-checked:text-white transition-all">
+              Medio (5/10)
+            </div>
+          </label>
+          <label class="flex-1 cursor-pointer">
+            <input type="radio" name="budget" [value]="9" [(ngModel)]="criteria.budgetLevel" class="peer sr-only">
+            <div class="p-2 rounded-lg bg-gray-900 text-gray-400 text-xs text-center border border-transparent peer-checked:border-orange-500 peer-checked:text-white transition-all">
+              Lujo (9/10)
+            </div>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: CHECKBOXES (Filtros Duros) -->
+  <div class="space-y-6">
+    <h3 class="text-xl text-orange-500 font-bold border-b border-gray-700 pb-2">Requisitos Obligatorios (Filtros)</h3>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+      <label class="flex items-center p-3 bg-gray-900 rounded-lg cursor-pointer hover:bg-gray-750">
+        <input type="checkbox" [(ngModel)]="criteria.needsMobilityAccess" name="mobility" class="w-4 h-4 text-orange-500 rounded focus:ring-orange-500 bg-gray-700 border-gray-600">
+        <span class="ml-3 text-gray-300 text-sm">Necesita Acceso de Movilidad</span>
+      </label>
+      <label class="flex items-center p-3 bg-gray-900 rounded-lg cursor-pointer hover:bg-gray-750">
+        <input type="checkbox" [(ngModel)]="criteria.needsHighSpeedNet" name="net" class="w-4 h-4 text-orange-500 rounded focus:ring-orange-500 bg-gray-700 border-gray-600">
+        <span class="ml-3 text-gray-300 text-sm">Necesita Internet de Alta Velocidad</span>
+      </label>
+      <label class="flex items-center p-3 bg-gray-900 rounded-lg cursor-pointer hover:bg-gray-750">
+        <input type="checkbox" [(ngModel)]="criteria.isPetFriendly" name="pets" class="w-4 h-4 text-orange-500 rounded focus:ring-orange-500 bg-gray-700 border-gray-600">
+        <span class="ml-3 text-gray-300 text-sm">Permite Mascotas</span>
+      </label>
+      <label class="flex items-center p-3 bg-gray-900 rounded-lg cursor-pointer hover:bg-gray-750">
+        <input type="checkbox" [(ngModel)]="criteria.transport24_7" name="transport24_7" class="w-4 h-4 text-orange-500 rounded focus:ring-orange-500 bg-gray-700 border-gray-600">
+        <span class="ml-3 text-gray-300 text-sm">Transporte Público 24/7</span>
+      </label>
+      <label class="flex items-center p-3 bg-gray-900 rounded-lg cursor-pointer hover:bg-gray-750">
+        <input type="checkbox" [(ngModel)]="criteria.eliteAmenities" name="eliteAmenities" class="w-4 h-4 text-orange-500 rounded focus:ring-orange-500 bg-gray-700 border-gray-600">
+        <span class="ml-3 text-gray-300 text-sm">Acceso a Servicios de Élite</span>
+      </label>
+    </div>
+  </div>
+
+
+  <!-- Submit Button -->
+  <button type="submit"
+    [disabled]="isLoading()"
+    class="mt-2 w-full py-3 rounded-xl text-lg font-bold text-white bg-linear-to-r from-orange-600 to-orange-500 hover:from-orange-500 hover:to-orange-400 transform hover:cursor-pointer hover:scale-[1.02] transition duration-200 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed">
+
+    <span class="flex items-center justify-center">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-6 h-6 mr-2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
+      </svg>
+      <span>Buscar y Mostrar Resultados</span>
+    </span>
+  </button>
+
+</form>
+
+
+</div>
 </div>
