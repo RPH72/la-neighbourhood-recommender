@@ -14,76 +14,78 @@ let lastCacheUpdate = 0;
 // --- 1. SIMULACIÓN DE DATOS DE ORIGEN (External APIs/Raw Data) ---
 // NOTA: Para mantener la coherencia con el JSON proporcionado, el campo 'summary' y los
 // datos normalizados se añaden aquí, aunque 'normalizeRawData' los recalculará.
-const RAW_ZONE_DATA_SIMULATION = [
-  {
-    id: 'dt-la',
-    name: 'Downtown Los Angeles (DTLA)',
-    coordinates: [34.0407, -118.2468],
-    raw_data: {
-      avg_monthly_rent: 2900,
-      crime_rate_per_1000: 5.5,
-      transit_system: 'Excellent',
-      fiber_coverage_percent: 98,
-      noise_level_db: 75,
-      local_biz_density: 0.7,
-      culture_venues: 25,
-    },
-    // El motor usa el campo 'summary'
-    summary:
-      'Centro urbano vibrante, ideal para profesionales que buscan alta densidad, vida nocturna, excelente transporte público (24h) y una rica oferta cultural y de negocios locales. El coste es alto (affordability 3/10) y la seguridad es una preocupación media-alta.',
-  },
-  {
-    id: 'bel-air',
-    name: 'Bel-Air (Westside)',
-    coordinates: [34.086, -118.4552],
-    raw_data: {
-      avg_monthly_rent: 9500,
-      crime_rate_per_1000: 0.8,
-      transit_system: 'Poor',
-      fiber_coverage_percent: 100,
-      noise_level_db: 40,
-      local_biz_density: 0.1,
-      culture_venues: 3,
-    },
-    // El motor usa el campo 'summary'
-    summary:
-      'Lujo y exclusividad en el Westside. Enfocado en la máxima seguridad y el silencio, con las mayores comodidades. El coste es muy elevado (affordability 10/10), la densidad es baja y no es un área accesible a pie ni bien comunicada por transporte público.',
-  },
-  {
-    id: 'topanga',
-    name: 'Topanga Canyon',
-    coordinates: [34.0919, -118.6021],
-    raw_data: {
-      avg_monthly_rent: 2100,
-      crime_rate_per_1000: 1.2,
-      transit_system: 'None',
-      fiber_coverage_percent: 20,
-      noise_level_db: 35,
-      local_biz_density: 0.4,
-      culture_venues: 2,
-    },
-    // El motor usa el campo 'summary'
-    summary:
-      'Refugio natural en el cañón. Ideal para quienes buscan bajo ruido, baja densidad y vibraciones comunitarias fuertes. El coste es moderado (affordability 2/10), pero la conectividad (fibra, transporte) y el acceso a pie son muy limitados.',
-  },
-  {
-    id: 'silver-lake',
-    name: 'Silver Lake',
-    coordinates: [34.0869, -118.2702],
-    raw_data: {
-      avg_monthly_rent: 2400,
-      crime_rate_per_1000: 2.5,
-      transit_system: 'Good',
-      fiber_coverage_percent: 95,
-      noise_level_db: 60,
-      local_biz_density: 0.85,
-      culture_venues: 12,
-    },
-    // El motor usa el campo 'summary'
-    summary:
-      'Barrio de moda con alta vitalidad comunitaria, buena mezcla de negocios locales y un coste medio-alto (affordability 2/10). Ofrece buen transporte público y fibra óptica. La densidad es alta y el ruido/seguridad es medio.',
-  },
-];
+const RAW_ZONE_DATA_SIMULATION = getZoneData();
+
+// const RAW_ZONE_DATA_SIMULATION = [
+//   {
+//     id: 'dt-la',
+//     name: 'Downtown Los Angeles (DTLA)',
+//     coordinates: [34.0407, -118.2468],
+//     raw_data: {
+//       avg_monthly_rent: 2900,
+//       crime_rate_per_1000: 5.5,
+//       transit_system: 'Excellent',
+//       fiber_coverage_percent: 98,
+//       noise_level_db: 75,
+//       local_biz_density: 0.7,
+//       culture_venues: 25,
+//     },
+//     // El motor usa el campo 'summary'
+//     summary:
+//       'Centro urbano vibrante, ideal para profesionales que buscan alta densidad, vida nocturna, excelente transporte público (24h) y una rica oferta cultural y de negocios locales. El coste es alto (affordability 3/10) y la seguridad es una preocupación media-alta.',
+//   },
+//   {
+//     id: 'bel-air',
+//     name: 'Bel-Air (Westside)',
+//     coordinates: [34.086, -118.4552],
+//     raw_data: {
+//       avg_monthly_rent: 9500,
+//       crime_rate_per_1000: 0.8,
+//       transit_system: 'Poor',
+//       fiber_coverage_percent: 100,
+//       noise_level_db: 40,
+//       local_biz_density: 0.1,
+//       culture_venues: 3,
+//     },
+//     // El motor usa el campo 'summary'
+//     summary:
+//       'Lujo y exclusividad en el Westside. Enfocado en la máxima seguridad y el silencio, con las mayores comodidades. El coste es muy elevado (affordability 10/10), la densidad es baja y no es un área accesible a pie ni bien comunicada por transporte público.',
+//   },
+//   {
+//     id: 'topanga',
+//     name: 'Topanga Canyon',
+//     coordinates: [34.0919, -118.6021],
+//     raw_data: {
+//       avg_monthly_rent: 2100,
+//       crime_rate_per_1000: 1.2,
+//       transit_system: 'None',
+//       fiber_coverage_percent: 20,
+//       noise_level_db: 35,
+//       local_biz_density: 0.4,
+//       culture_venues: 2,
+//     },
+//     // El motor usa el campo 'summary'
+//     summary:
+//       'Refugio natural en el cañón. Ideal para quienes buscan bajo ruido, baja densidad y vibraciones comunitarias fuertes. El coste es moderado (affordability 2/10), pero la conectividad (fibra, transporte) y el acceso a pie son muy limitados.',
+//   },
+//   {
+//     id: 'silver-lake',
+//     name: 'Silver Lake',
+//     coordinates: [34.0869, -118.2702],
+//     raw_data: {
+//       avg_monthly_rent: 2400,
+//       crime_rate_per_1000: 2.5,
+//       transit_system: 'Good',
+//       fiber_coverage_percent: 95,
+//       noise_level_db: 60,
+//       local_biz_density: 0.85,
+//       culture_venues: 12,
+//     },
+//     // El motor usa el campo 'summary'
+//     summary:
+//       'Barrio de moda con alta vitalidad comunitaria, buena mezcla de negocios locales y un coste medio-alto (affordability 2/10). Ofrece buen transporte público y fibra óptica. La densidad es alta y el ruido/seguridad es medio.',
+//   },
+// ];
 
 // --- 2. FUNCIÓN DE NORMALIZACIÓN (El paso clave antes de la caché) ---
 // Transforma los datos crudos a la escala uniforme de 1-10.
@@ -149,7 +151,7 @@ async function loadZoneProfiles() {
   // Simulamos un retraso para las llamadas a la API
   await new Promise((resolve) => setTimeout(resolve, 500));
 
-  const normalizedData = normalizeRawData(RAW_ZONE_DATA_SIMULATION);
+  const normalizedData = getZoneData();
 
   // Actualizar la caché en memoria y la marca de tiempo
   zoneCache = normalizedData;
@@ -373,8 +375,9 @@ async function getZoneData() {
 
   const data = response.results.map((item) => ({
     Name: item.name,
-    Location: item.geoPosition,
     Summary: item.summary,
+    coordinates: [  item.geoPosition?.latitude || 0,
+  item.geoPosition?.longitude || 0],
   }));
 
   addRandomZoneData(data);
@@ -406,7 +409,3 @@ function addRandomZoneData(data) {
     item.eliteAmenities = Math.round(Math.random()) == 0; // Requisito binario de Cersei (Acceso a escuelas/tiendas de élite)
   }
 }
-
-getZoneData().then((resp) => {
-  console.log(resp);
-});
