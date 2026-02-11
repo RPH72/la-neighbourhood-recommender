@@ -1,59 +1,64 @@
-# CyL
+# Choose Your Life
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.2.
+**Choose Your Life** is an intelligent neighborhood recommendation engine designed to help users find their ideal living area in Los Angeles based on lifestyle preferences, budget, and infrastructure requirements.
 
-## Development server
+## 🚀 Overview
 
-To start a local development server, run:
+This application uses a weighted recommendation algorithm to match users with neighborhoods. By analyzing real-time data from a **Parse API** backend, it evaluates metrics such as:
 
-```bash
-ng serve
-```
+* **Infrastructure:** High-speed fiber coverage and 24/7 transport accessibility.
+* **Lifestyle:** Urban density, noise levels, and local business variety.
+* **Safety & Budget:** Crime rates and average monthly rent affordability.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## 🛠 Tech Stack
 
-## Code scaffolding
+* **Frontend:** Angular (v20+) with Signals for reactive state management.
+* **Backend:** Node.js Express server.
+* **Database:** Parse Platform (Back4App).
+* **Mapping:** Leaflet.js with interactive tiles.
+* **Styling:** Tailwind CSS.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## ⚙️ Development Setup
 
-```bash
-ng generate component component-name
-```
+### Prerequisites
+* Node.js (Latest LTS version)
+* Angular CLI
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+### Installation
 
-```bash
-ng generate --help
-```
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/RPH72/la-neighbourhood-recommender.git
+   ```
 
-## Building
+2. **Install dependencies:**
+   ```bash
+   npm install
+   ```
 
-To build the project run:
+3. **Backend Configuration:**
+    Create a .env file in the root directory and populate it with your credentials::
+   ```env
+   PARSE_APP_ID=your_app_id
+   PARSE_MASTER_KEY=your_master_key
+   PORT=3000
+   NODE_ENV=development
+   ```
 
-```bash
-ng build
-```
+## Running the Project
+### Start the Backend server:
+   ```bash
+   npm run dev
+   ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+### Start de Frontend development server:
+   ```bash
+   ng serve
+   ```
+Once the server is running, navigate to `http://localhost:4200/`.
 
-## Running unit tests
+## 🏗 Project Structure
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+* `src/app/components/results`: Handles the recommendation display and Leaflet map integration.
+* `src/app/services`: Manages API communication and data signals.
+* `backend/server.js`: Node.js logic for data normalization and recommendation scoring.

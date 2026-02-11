@@ -6,15 +6,18 @@ const bodyParser = require('body-parser');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// --- IN-MEMORY CACHE CONFIGURATION ---
 let zoneCache = null;
-const CACHE_LIFETIME_MS = 3600000; 
+const CACHE_LIFETIME_MS = 3600000; // 1 hour
 let lastCacheUpdate = 0;
 
-// --- 1. NORMALIZACIÓN ---
+// --- 1. DATA NORMALIZATION ---
+// Converts raw external data into a standardized 1-10 scale
 function normalizeRawData(rawData) {
   return rawData.map((data) => {
     const raw = data.raw_data;
 
+    // Ensure numeric values are safe for calculation
     const safeAvgRent = parseFloat(raw.avg_monthly_rent) || 3000;
     const safeCrimeRate = parseFloat(raw.crime_rate_per_1000) || 3;
     const safeNoise = parseInt(raw.noise_level_db) || 60;
@@ -27,6 +30,8 @@ function normalizeRawData(rawData) {
       name: data.name,
       coordinates: data.coordinates,
       summary: data.summary,
+      
+      // Scalar Metrics (Normalized 1-10)
       noiseLevel: Math.round(((safeNoise - 40) / 60) * 10),
       density: Math.round((Math.min(safeCultureVenues, 30) / 30) * 10),
       safetyIndex: Math.round(10 - Math.min(safeCrimeRate / 1, 9)),
@@ -38,9 +43,9 @@ function normalizeRawData(rawData) {
       localBizIndex: Math.round(Math.min(safeBizDensity * 10, 10)),
       cultureIndex: Math.round(Math.min((safeCultureVenues / 30) * 10, 10)),
       
-      // Binarios
+      // Binary Criteria (Boolean flags)
       mobilityAccessible: raw.transit_system === 'Excellent' || raw.transit_system === 'Good',
-      hasHighSpeedFiber: safeFiber > 80, // Bajado a 80 para que haya más matches con tus datos actuales
+      hasHighSpeedFiber: safeFiber > 80,
       has24hTransport: raw.transit_system === 'Excellent',
       isPetFriendlyZone: true,
       hasEliteAmenities: safeAvgRent > 5000,
@@ -48,7 +53,8 @@ function normalizeRawData(rawData) {
   });
 }
 
-// --- 2. JUSTIFICACIÓN (LIMPIA SIN BINARIOS VACÍOS) ---
+// --- 2. JUSTIFICATION GENERATOR (CLEAN OUTPUT) ---
+// Generates a match explanation, omitting binary criteria not selected by the user
 function generateJustification(criteria, zone, finalScore) {
   const justification = {
     score: `Match Score: ${finalScore}%`,
@@ -65,7 +71,7 @@ function generateJustification(criteria, zone, finalScore) {
     { client: criteria.needsHighSpeedNet, zone: zone.hasHighSpeedFiber, name: 'High-Speed Fiber' },
   ];
 
-  // IMPORTANTE: Solo añadimos a la lista si el usuario activó el check en el formulario
+  // Only add binary checks to the list if the user enabled them in the form
   binaryChecks.forEach(b => {
     if (b.client) {
       justification.binaryMatches.push(
@@ -84,8 +90,10 @@ function generateJustification(criteria, zone, finalScore) {
     { val: zone.cultureIndex, name: 'Cultural Offer', client: criteria.culturalGastronomic },
   ];
 
+  // Sort metrics by user priority (weight)
   scalarMetrics.sort((a, b) => b.client - a.client);
 
+  // Identify top matches and significant mismatches
   scalarMetrics.filter(m => Math.abs(m.client - m.val) <= 2).slice(0, 3).forEach(m => {
     justification.matchSummary.push(`${m.name}: High compatibility (Zone: ${m.val}/10)`);
   });
@@ -97,12 +105,12 @@ function generateJustification(criteria, zone, finalScore) {
   return justification;
 }
 
-// --- 3. MOTOR DE BÚSQUEDA ---
+// --- 3. RECOMMENDATION ENGINE ---
 function calculateMatch(criteria, zoneProfiles) {
   const finalRecommendations = [];
 
   for (const zone of zoneProfiles) {
-    // Filtros Duros (Binarios)
+    // Apply Hard Filters (Binary Criteria)
     if (criteria.needsMobilityAccess && !zone.mobilityAccessible) continue;
     if (criteria.isPetFriendly && !zone.isPetFriendlyZone) continue;
     if (criteria.transport24_7 && !zone.has24hTransport) continue;
@@ -123,6 +131,7 @@ function calculateMatch(criteria, zoneProfiles) {
       { client: criteria.culturalGastronomic, zone: zone.cultureIndex },
     ];
 
+    // Calculate weighted score based on user preferences
     scalarMetrics.forEach(m => {
       const weight = m.client;
       const match = 1 - (Math.abs(m.client - m.zone) / 9);
@@ -144,7 +153,7 @@ function calculateMatch(criteria, zoneProfiles) {
   return finalRecommendations.sort((a, b) => b.score - a.score);
 }
 
-// --- 4. DATA FETCHING (CON RANDOMIZER PARA DEBUG) ---
+// --- 4. DATA FETCHING (WITH DEBUG RANDOMIZER) ---
 async function getZoneData() {
   try {
     const resp = await fetch('https://parseapi.back4app.com/classes/Neighborhood', {
@@ -156,6 +165,7 @@ async function getZoneData() {
     });
     const response = await resp.json();
 
+    // Map Parse API results to internal data structure
     return response.results.map((item, index) => ({
       id: item.objectId || `z-${index}`,
       name: item.name || `Zone ${index}`,
@@ -175,27 +185,32 @@ async function getZoneData() {
       }
     }));
   } catch (e) {
-    return []; // O getDefaultZoneData()
+    return []; // Return empty array or default values on error
   }
 }
 
-// --- RESTO DE EXPRESS ---
+// --- EXPRESS SETUP ---
 app.use(cors());
 app.use(bodyParser.json());
 
+// Main recommendation endpoint
 app.post('/api/recommend', async (req, res) => {
   const zoneProfiles = await loadZoneProfiles();
   const recommendations = calculateMatch(req.body, zoneProfiles);
   res.json(recommendations);
 });
 
+// Cache loader logic
 async function loadZoneProfiles() {
   const now = Date.now();
+  // Return cached data if valid
   if (zoneCache && now - lastCacheUpdate < CACHE_LIFETIME_MS) return zoneCache;
+  
+  // Refresh cache if empty or expired
   const data = await getZoneData();
   zoneCache = normalizeRawData(data);
   lastCacheUpdate = now;
   return zoneCache;
 }
 
-app.listen(PORT, () => console.log(`🚀 Server on port ${PORT}`));
+app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
