@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { RecommendationService } from '../../../services/recommendation';
 import * as L from 'leaflet';
 
-// Definimos una interfaz simple para las coordenadas de la zona
+// Define a simple interface for zone coordinates
 interface ZoneLocation {
   id: string;
   name: string;
@@ -26,23 +26,23 @@ export class Results implements OnInit {
   results = this.recommendationService.results;
   hasSearched = this.recommendationService.hasSearched;
 
-  // Estado para manejar la ubicación seleccionada y el mapa
+  // State to manage selected location and map
   selectedLocation = signal<ZoneLocation | null>(null);
-  // NUEVA SEÑAL: Controla si el modal del mapa está abierto
+  // NEW SIGNAL: Controls if the map modal is open
   isMapModalOpen = signal(false);
 
   private map: L.Map | undefined;
   private marker: L.Marker | undefined;
 
-  // Ya no necesitamos la lógica de inicialización en el effect
+  // We don't need initialization logic in the effect anymore
   constructor() {
     effect(() => {
-      // Si quieres mantener la lógica de seleccionar el primer resultado automáticamente
+      // If you want to keep the logic to auto-select the first result
       const currentResults = this.results();
       const currentSelection = this.selectedLocation();
       if (currentResults.length > 0 && !currentSelection) {
         const firstResult = currentResults[0];
-        // Solo pre-seleccionamos el dato, no inicializamos el mapa.
+        // Just pre-select the data, don't initialize the map.
         this.selectedLocation.set({
             id: firstResult.id,
             name: firstResult.name,
@@ -53,25 +53,25 @@ export class Results implements OnInit {
     });
   }
 
-  // Eliminamos initializeMap de ngOnInit, ahora todo está en onLocationClick
+  // We removed initializeMap from ngOnInit, now everything is in onLocationClick
   ngOnInit(): void { }
 
-  // Inicializa el mapa de Leaflet
+  // Initializes the Leaflet map
   initializeMap(location: ZoneLocation): void {
-    // Si ya existe un mapa, lo destruimos para inicializar uno nuevo en el modal
+    // If a map already exists, destroy it to initialize a new one in the modal
     if (this.map) {
         this.map.remove();
         this.map = undefined;
     }
 
-    // IMPORTANTE: Esperar a que el modal se haya abierto y el div#map exista en el DOM.
+    // IMPORTANT: Wait for the modal to open and the div#map to exist in the DOM.
     setTimeout(() => {
         const mapElement = document.getElementById('map');
 
         if (mapElement) {
             const latLng: L.LatLngExpression = [location.latitude, location.longitude];
 
-            // 1. Inicializar el mapa
+            // 1. Initialize the map
             this.map = L.map('map').setView(latLng, 14);
 
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -79,52 +79,52 @@ export class Results implements OnInit {
                 attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
             }).addTo(this.map);
 
-            // 2. Colocar el marcador
+            // 2. Place the marker
             this.marker = L.marker(latLng)
                 .addTo(this.map)
-                .bindPopup(`<b>${location.name}</b><br>Ubicación Sugerida.`)
+                .bindPopup(`<b>${location.name}</b><br>Suggested Location.`)
                 .openPopup();
 
-            // 3. Forzar el refresco de tamaño, esencial para modales/popups
+            // 3. Force size refresh, essential for modals/popups
             this.map.invalidateSize();
         } else {
-            console.error('El div#map no fue encontrado en el DOM para inicialización.');
+            console.error('The div#map was not found in the DOM for initialization.');
         }
     }, 0);
   }
 
-  // Función que se llama al hacer clic en una zona de resultado
+  // Function called when clicking on a result zone
   onLocationClick(zone: any): void {
-    // 1. Creamos la ubicación (usando la lógica de coordenadas aleatorias para la demo)
+    // 1. Create the location (using random coordinate logic for demo)
     const location: ZoneLocation = {
         id: zone.id,
         name: zone.name,
-        // Usamos lógica aleatoria ya que las coordenadas no vienen en el objeto 'zone'
+        // We use random logic since coordinates don't come in the 'zone' object
         latitude: 34.0522 + (Math.random() * 0.1 - 0.05),
         longitude: -118.2437 + (Math.random() * 0.1 - 0.05)
     };
 
-    // 2. Establecer la ubicación seleccionada
+    // 2. Set the selected location
     this.selectedLocation.set(location);
 
-    // 3. Abrir el modal
+    // 3. Open the modal
     this.isMapModalOpen.set(true);
 
-    // 4. Inicializar el mapa DENTRO del modal
+    // 4. Initialize the map INSIDE the modal
     this.initializeMap(location);
   }
 
-  // Función para cerrar el modal
+  // Function to close the modal
   closeMapModal(): void {
     this.isMapModalOpen.set(false);
-    // Opcional: Destruir la instancia de Leaflet cuando se cierra el modal
+    // Optional: Destroy the Leaflet instance when closing the modal
     if (this.map) {
         this.map.remove();
         this.map = undefined;
     }
   }
 
-  // Función para volver al formulario
+  // Function to go back to the form
   navigateToForm(): void {
     this.router.navigate(['/form']);
   }

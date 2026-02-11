@@ -1,84 +1,74 @@
 <div class="flex flex-col items-center justify-center p-4 text-white min-h-auto">
 
   <!-- MAIN CONTAINER -->
-  <div class="w-full max-w-4xl p-10 md:p-12 bg-gray-900 rounded-3xl shadow-2xl
-              border-t-4 border-orange-600 transform transition-all duration-500
-              hover:shadow-orange-900/50">
+  <div class="w-full max-w-5xl p-8 md:p-12 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 rounded-2xl shadow-2xl
+              border border-gray-700 transform transition-all duration-500
+              hover:shadow-orange-900/40">
 
-    <p class="text-sm font-semibold tracking-widest text-orange-400 uppercase mb-3 text-center">
-      FIND YOUR IDEAL NEIGHBORHOOD
+    <p class="text-xs font-semibold tracking-widest text-orange-400 uppercase mb-2 text-center">
+      Discover Your Perfect Neighborhood
     </p>
 
-    <h1 class="text-6xl md:text-7xl font-extrabold text-center mb-4
-               bg-clip-text text-transparent bg-linear-to-r from-white to-orange-400">
-      CHOOSE YOUR LIFE: Neighborhood Configuration
+    <h1 class="text-5xl md:text-6xl font-bold text-center mb-3
+               bg-clip-text text-transparent bg-gradient-to-r from-white via-orange-300 to-white">
+      Choose Your Life
     </h1>
-    <h2 class="text-2xl font-light text-gray-300 mb-10 text-center">
-      Discover Your Perfect Neighborhood in Los Angeles.
+    <h2 class="text-xl font-light text-gray-300 mb-8 text-center">
+      Find the ideal neighborhood in Los Angeles based on your preferences
     </h2>
 
     <!-- SERVICE OVERVIEW -->
-    <div class="space-y-8 text-gray-400 text-lg">
-      <p class="text-center font-semibold text-xl text-white">
-        This tool allows you to analyze Los Angeles to find the perfect residential area.
-        Define your ideal criteria, and our data engine will reveal the neighborhood that best fits your unique profile.
+    <div class="space-y-6 text-gray-300 text-base">
+      <p class="text-center font-medium text-gray-100">
+        Our intelligent recommendation engine analyzes your preferences to find the perfect residential area that matches your lifestyle.
       </p>
 
-      <hr class="border-gray-700">
+      <hr class="border-gray-600">
 
       <!-- 3-STEP PROCESS -->
-      <h3 class="text-3xl font-bold text-orange-500 text-center mb-6 pt-4">How Does It Work?</h3>
+      <h3 class="text-2xl font-bold text-orange-400 text-center mb-6 pt-2">How It Works</h3>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
 
         <!-- Step 1: Define Your Profile -->
-        <div class="p-4 rounded-xl bg-gray-800 border border-gray-700 hover:border-orange-500 transition-all">
-          <span class="text-4xl font-black text-orange-400 block mb-2">1</span>
-          <h4 class="text-xl font-bold text-white mb-2">Set Your Preferences</h4>
-          <p class="text-sm">
-            Adjust parameters such as noise tolerance, urban density, budget, and priorities (accessibility, safety, etc.).
-          </p>
-          <p class="text-sm mt-2 italic text-gray-500">
-            Whether you seek tranquility or a vibrant urban lifestyle, we have you covered.
+        <div class="p-5 rounded-lg bg-gray-800/50 border border-gray-600 hover:border-orange-500 hover:bg-gray-800/80 transition-all">
+          <span class="text-3xl font-bold text-orange-400 block mb-3">1</span>
+          <h4 class="text-lg font-semibold text-white mb-2">Set Your Preferences</h4>
+          <p class="text-sm text-gray-400">
+            Configure your ideal criteria including noise tolerance, urban density, budget, and priorities.
           </p>
         </div>
 
         <!-- Step 2: Data Processing (The Engine) -->
-        <div class="p-4 rounded-xl bg-gray-800 border border-gray-700 hover:border-orange-500 transition-all">
-          <span class="text-4xl font-black text-orange-400 block mb-2">2</span>
-          <h4 class="text-xl font-bold text-white mb-2">In-Depth Analysis of Los Angeles</h4>
-          <p class="text-sm">
-            Our engine processes multiple data sources (safety APIs, census data, Overpass, etc.) to score thousands of micro-zones in L.A.
-          </p>
-          <p class="text-sm mt-2 italic text-gray-500">
-            We evaluate noise levels, lifestyle, and economy to find the perfect match.
+        <div class="p-5 rounded-lg bg-gray-800/50 border border-gray-600 hover:border-orange-500 hover:bg-gray-800/80 transition-all">
+          <span class="text-3xl font-bold text-orange-400 block mb-3">2</span>
+          <h4 class="text-lg font-semibold text-white mb-2">In-Depth Analysis</h4>
+          <p class="text-sm text-gray-400">
+            Our engine processes multiple data sources to score and analyze L.A. neighborhoods in detail.
           </p>
         </div>
 
         <!-- Step 3: Justified Recommendation -->
-        <div class="p-4 rounded-xl bg-gray-800 border border-gray-700 hover:border-orange-500 transition-all">
-          <span class="text-4xl font-black text-orange-400 block mb-2">3</span>
-          <h4 class="text-xl font-bold text-white mb-2">Recommendation with Justification</h4>
-          <p class="text-sm">
-            We not only tell you the neighborhood but also provide precise justification based on data.
-          </p>
-          <p class="text-sm mt-2 italic text-gray-500">
-            Discover why this area is the right choice for you.
+        <div class="p-5 rounded-lg bg-gray-800/50 border border-gray-600 hover:border-orange-500 hover:bg-gray-800/80 transition-all">
+          <span class="text-3xl font-bold text-orange-400 block mb-3">3</span>
+          <h4 class="text-lg font-semibold text-white mb-2">Your Results</h4>
+          <p class="text-sm text-gray-400">
+            Receive tailored recommendations with detailed justification based on your unique profile.
           </p>
         </div>
       </div>
     </div>
 
     <!-- CALL TO ACTION BUTTON -->
-    <div class="mt-12 text-center">
+    <div class="mt-10 text-center">
       <a (click)="goToForm()"
-        class="inline-flex items-center justify-center px-10 py-4 rounded-full text-xl font-bold text-white
-               bg-linear-to-r from-orange-600 to-red-600
-               hover:from-orange-500 hover:to-red-500
-               transition-all duration-300 shadow-xl shadow-red-600/30
-               transform hover:scale-105 hover:cursor-pointer">
-        Set Up Your Profile Here &nbsp;
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" viewBox="0 0 20 20" fill="currentColor">
+        class="inline-flex items-center justify-center px-8 py-3 rounded-lg text-base font-semibold text-white
+               bg-gradient-to-r from-orange-600 to-orange-500
+               hover:from-orange-500 hover:to-orange-400
+               transition-all duration-300 shadow-lg shadow-orange-600/30
+               transform hover:scale-[1.05] hover:cursor-pointer">
+        Begin Configuration &nbsp;
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" viewBox="0 0 20 20" fill="currentColor">
           <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 1.414L10.586 9H7a1 1 0 100 2h3.586l-1.293 1.293a1 1 0 101.414 1.414l3-3a1 1 0 000-1.414z" clip-rule="evenodd" />
         </svg>
       </a>

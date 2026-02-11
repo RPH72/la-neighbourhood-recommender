@@ -1,47 +1,47 @@
-<div class="flex items-center justify-center p-4 min-h-auto w-full">
+<div class="flex items-center justify-center p-4 min-h-auto w-full py-8">
 
-<div class="w-full max-w-4xl p-8 bg-gray-800 rounded-3xl shadow-2xl border border-gray-700 transition-all duration-500">
+<div class="w-full max-w-4xl p-8 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 rounded-xl shadow-2xl border border-gray-700 transition-all duration-500">
 
-<h2 class="text-3xl font-extrabold text-white mb-2 text-center">
-  Resultados de Recomendación
+<h2 class="text-3xl font-bold text-white mb-2 text-center">
+  Recommendation Results
 </h2>
-<p class="text-md text-gray-400 mb-8 text-center">
-  Análisis de las áreas de L.A. que mejor coinciden con tus preferencias. (Haz clic en una zona para ver el mapa)
+<p class="text-sm text-gray-400 mb-8 text-center">
+  Analysis of L.A. areas that best match your preferences. (Click a zone to view the map)
 </p>
 
 <div class="mt-4 animate-in fade-in slide-in-from-bottom-4 duration-700">
 
   @if (isLoading()) {
-    <div class="text-center py-12 bg-gray-900 rounded-xl shadow-inner">
+    <div class="text-center py-12 bg-gray-800/50 rounded-lg shadow-inner">
       <svg class="animate-spin h-8 w-8 text-orange-500 mx-auto mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
       </svg>
-      <p class="text-white text-xl font-semibold">Calculando el área óptima...</p>
-      <p class="text-gray-400 text-sm mt-2">Esto puede tomar unos segundos mientras procesamos los datos.</p>
+      <p class="text-white text-lg font-semibold">Calculating optimal area...</p>
+      <p class="text-gray-400 text-sm mt-2">This may take a few seconds while we process the data.</p>
     </div>
   } @else {
     @if (hasSearched() && results().length > 0) {
-      <h3 class="text-2xl font-bold text-center text-white mb-6">Áreas Sugeridas</h3>
+      <h3 class="text-2xl font-semibold text-center text-white mb-6">Suggested Areas</h3>
 
-      <div class="grid grid-cols-1 gap-6">
+      <div class="grid grid-cols-1 gap-5">
         @for (zone of results(); track zone.id) {
-          <div (click)="onLocationClick(zone)" class="bg-gray-900 p-5 rounded-xl border hover:cursor-pointer border-gray-600 hover:border-orange-500 transition">
+          <div (click)="onLocationClick(zone)" class="bg-gray-800/50 hover:bg-gray-800 p-6 rounded-lg border border-gray-600 hover:border-orange-500 transition-all cursor-pointer group">
 
-            <div class="flex justify-between items-center pb-3 border-b border-gray-800 mb-3">
-              <h4 class="text-xl font-bold text-white">{{ zone.name }}</h4>
-              <div class="flex items-center bg-gray-800 rounded-lg p-2 px-3">
-                <span class="text-3xl font-black text-orange-500">{{ zone.score }}%</span>
-                <span class="text-xs text-gray-400 uppercase tracking-wider ml-2">Match</span>
+            <div class="flex justify-between items-center pb-3 border-b border-gray-700 mb-4">
+              <h4 class="text-xl font-semibold text-white group-hover:text-orange-400 transition">{{ zone.name }}</h4>
+              <div class="flex items-center bg-gray-700 rounded-lg p-2 px-3">
+                <span class="text-2xl font-bold text-orange-400">{{ zone.score }}%</span>
+                <span class="text-xs text-gray-300 uppercase tracking-wider ml-2">Match</span>
               </div>
             </div>
 
-            <div class="space-y-4">
-              <p class="text-sm font-semibold text-gray-300">{{ zone.justification.score }}</p>
+            <div class="space-y-3">
+              <p class="text-sm text-gray-300">{{ zone.justification.score }}</p>
 
-              <div class="bg-gray-800 p-3 rounded-lg">
-                <h5 class="text-md font-semibold text-orange-400 mb-1">Filtros Obligatorios (Binarios)</h5>
-                <ul class="list-none space-y-1 text-sm text-gray-400">
+              <div class="bg-gray-700/30 p-3 rounded-lg border border-gray-600">
+                <h5 class="text-sm font-semibold text-orange-300 mb-2">Required Filters</h5>
+                <ul class="list-none space-y-1 text-xs text-gray-300">
                   @for (match of zone.justification.binaryMatches; track match) {
                     <li [innerHTML]="match"></li>
                   }
@@ -49,9 +49,9 @@
               </div>
 
               @if (zone.justification.matchSummary.length > 0) {
-                <div class="bg-gray-800 p-3 rounded-lg">
-                  <h5 class="text-md font-semibold text-green-400 mb-1">Criterios de Mayor Coincidencia (Puntos Fuertes)</h5>
-                  <ul class="list-none space-y-1 text-sm text-gray-400">
+                <div class="bg-green-900/20 p-3 rounded-lg border border-green-700/30">
+                  <h5 class="text-sm font-semibold text-green-400 mb-2">Strengths</h5>
+                  <ul class="list-none space-y-1 text-xs text-green-200">
                     @for (match of zone.justification.matchSummary; track match) {
                       <li [innerHTML]="match"></li>
                     }
@@ -60,9 +60,9 @@
               }
 
               @if (zone.justification.mismatchSummary.length > 0) {
-                <div class="bg-gray-800 p-3 rounded-lg">
-                  <h5 class="text-md font-semibold text-red-400 mb-1">Criterios de Mayor Discrepancia (Puntos Débiles)</h5>
-                  <ul class="list-none space-y-1 text-sm text-gray-400">
+                <div class="bg-red-900/20 p-3 rounded-lg border border-red-700/30">
+                  <h5 class="text-sm font-semibold text-red-400 mb-2">Weaknesses</h5>
+                  <ul class="list-none space-y-1 text-xs text-red-200">
                     @for (mismatch of zone.justification.mismatchSummary; track mismatch) {
                       <li [innerHTML]="mismatch"></li>
                     }
@@ -74,20 +74,20 @@
         }
       </div>
     } @else if (hasSearched() && results().length === 0) {
-      <div class="text-center text-gray-400 py-4 bg-gray-900 rounded-xl p-8">
-        <p class="text-2xl text-red-400 font-bold mb-4">¡No se encontraron resultados!</p>
-        <p>No se encontraron áreas que cumplan con todos los requisitos obligatorios. Intente suavizar sus criterios binarios y vuelva a buscar.</p>
+      <div class="text-center text-gray-400 py-8 bg-gray-800/50 rounded-lg p-8 border border-red-700/30">
+        <p class="text-2xl text-red-400 font-semibold mb-2">No results found!</p>
+        <p class="text-sm">No areas found that meet all required criteria. Try relaxing your binary filters and search again.</p>
       </div>
     } @else {
-      <div class="text-center text-gray-400 py-4 bg-gray-900 rounded-xl p-8">
-        <p class="text-2xl text-white font-bold mb-4">No hay datos de búsqueda recientes.</p>
-        <p>Por favor, configure sus preferencias para iniciar el análisis.</p>
+      <div class="text-center text-gray-400 py-8 bg-gray-800/50 rounded-lg p-8">
+        <p class="text-xl text-gray-300 font-semibold mb-2">No recent search data.</p>
+        <p class="text-sm">Please configure your preferences to start the analysis.</p>
       </div>
     }
 
     <button (click)="navigateToForm()"
-      class="mt-8 w-full py-3 rounded-xl text-lg font-bold text-white bg-gray-700 hover:bg-gray-600 transform hover:cursor-pointer hover:scale-[1.01] transition duration-200 shadow-lg">
-      ← &nbsp; Volver al Formulario
+      class="mt-8 w-full py-3 rounded-lg text-base font-semibold text-white bg-gray-700 hover:bg-gray-600 transform hover:cursor-pointer hover:scale-[1.01] transition duration-200 shadow-lg">
+      ← Back to Form
     </button>
   }
 </div>
@@ -101,24 +101,24 @@
          class="fixed inset-0 bg-[#00000099] flex items-center justify-center p-4 z-50 transition-opacity duration-300">
 
         <div (click)="$event.stopPropagation()"
-             class="bg-gray-900 p-6 rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-hidden transform scale-100 transition-transform duration-300">
+             class="bg-gradient-to-br from-gray-900 to-gray-800 p-6 rounded-xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-auto transform scale-100 transition-transform duration-300 border border-gray-700">
 
-            <div class="flex justify-between items-center border-b border-gray-700 pb-3 mb-4">
-                <h3 class="text-2xl font-bold text-white">
-                    Ubicación: <span class="text-orange-500">{{ location.name }}</span>
+            <div class="flex justify-between items-center border-b border-gray-700 pb-4 mb-4">
+                <h3 class="text-2xl font-semibold text-white">
+                    Location: <span class="text-orange-400">{{ location.name }}</span>
                 </h3>
                 <button (click)="closeMapModal()"
-                        class="text-gray-400 hover:text-white hover:cursor-pointer transition">
+                        class="text-gray-400 hover:text-white hover:cursor-pointer transition p-1">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                     </svg>
                 </button>
             </div>
 
-            <div id="map" class="h-[60vh] w-full rounded-lg shadow-inner z-0"></div>
+            <div id="map" class="h-[60vh] w-full rounded-lg shadow-inner border border-gray-700"></div>
 
-            <p class="text-sm text-gray-500 mt-4 text-center">
-                Coordenadas: Latitud {{ location.latitude | number:'1.4-4' }}, Longitud {{ location.longitude | number:'1.4-4' }}
+            <p class="text-xs text-gray-400 mt-4 text-center">
+                Coordinates: Latitude {{ location.latitude | number:'1.4-4' }}, Longitude {{ location.longitude | number:'1.4-4' }}
             </p>
         </div>
     </div>

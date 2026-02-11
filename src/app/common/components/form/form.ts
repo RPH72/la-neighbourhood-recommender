@@ -15,64 +15,64 @@ import { SearchCriteria } from '../../../models/search-criteria';
   standalone: true
 })
 export class Form {
-  // Inyección de servicios
+  // Injection of services
   private recommendationService = inject(RecommendationService);
-  private router = inject(Router); // Inyectamos el Router
+  private router = inject(Router); // Router injection
 
   isLoading = this.recommendationService.isLoading;
 
-  // Criterios iniciales - More permissive by default
+  // Initial criteria - More permissive by default
   criteria: SearchCriteria = {
-    // CRITERIOS DE AISLAMIENTO/ENTORNO
+    // ISOLATION/ENVIRONMENT CRITERIA
     noiseTolerance: 5, urbanDensity: 5, safetyPriority: 8,
-    // CRITERIOS DE RECURSOS/FINANCIEROS
+    // RESOURCES/FINANCIAL CRITERIA
     budgetLevel: 5, needsHighSpeedNet: false,
-    // CRITERIOS DE ESTILO DE VIDA/MOVILIDAD
+    // LIFESTYLE/MOBILITY CRITERIA
     walkabilityScore: 7, transport24_7: false, needsMobilityAccess: false,
-    // CRITERIOS COMUNITARIOS/SOCIALES
+    // COMMUNITY/SOCIAL CRITERIA
     communalFocus: 6, localBusinessDensity: 8,
-    // CRITERIOS DE AMENIDADES ESPECÍFICAS
+    // SPECIFIC AMENITIES CRITERIA
     isPetFriendly: false, culturalGastronomic: 7, eliteAmenities: false,
   };
 
   get isFormValid(): boolean {
-    return true; // Simple validación
+    return true; // Simple validation
   }
 
-  // Lógica de envío: Inicia la búsqueda y luego navega a la página de resultados
+  // Submit logic: Starts the search and then navigates to results page
   onSubmit(): void {
-    // 1. Inicia la búsqueda (asíncrona)
+    // 1. Start the search (asynchronous)
     this.recommendationService.search(this.criteria);
 
-    // 2. Navega inmediatamente a la página de resultados.
-    // La página de resultados (ResultsComponent) se encargará de mostrar el spinner
-    // mientras 'isLoading' sea true.
+    // 2. Navigate immediately to results page.
+    // The results page (ResultsComponent) will handle showing the spinner
+    // while 'isLoading' is true.
     this.router.navigate(['/results']);
   }
 
-  // --- GETTERS DE ETIQUETAS (sin cambios) ---
+  // --- GETTERS FOR LABELS (translations) ---
 
   get noiseLabel(): string {
-    if (this.criteria.noiseTolerance < 3) return 'Silencio Total (1-2)';
-    if (this.criteria.noiseTolerance > 7) return 'Muy Ruidoso (8-10)';
-    return 'Tolerancia Media (3-7)';
+    if (this.criteria.noiseTolerance < 3) return 'Complete Silence (1-2)';
+    if (this.criteria.noiseTolerance > 7) return 'Very Loud (8-10)';
+    return 'Medium Tolerance (3-7)';
   }
 
   get densityLabel(): string {
-    if (this.criteria.urbanDensity < 3) return 'Naturaleza/Rural (1-2)';
-    if (this.criteria.urbanDensity > 7) return 'Urbano/Densa (8-10)';
-    return 'Residencial (3-7)';
+    if (this.criteria.urbanDensity < 3) return 'Nature/Rural (1-2)';
+    if (this.criteria.urbanDensity > 7) return 'Urban/Dense (8-10)';
+    return 'Residential (3-7)';
   }
 
   get safetyLabel(): string {
-    if (this.criteria.safetyPriority < 3) return 'Anonimato/Baja (1-2)';
-    if (this.criteria.safetyPriority > 7) return 'Máxima Seguridad (8-10)';
-    return 'Seguridad Estándar (3-7)';
+    if (this.criteria.safetyPriority < 3) return 'Privacy/Low (1-2)';
+    if (this.criteria.safetyPriority > 7) return 'Maximum Security (8-10)';
+    return 'Standard Security (3-7)';
   }
 
   get walkabilityLabel(): string {
-    if (this.criteria.walkabilityScore < 3) return 'Coche Necesario (1-2)';
-    if (this.criteria.walkabilityScore > 7) return 'Todo a pie (8-10)';
-    return 'Transporte Mixto (3-7)';
+    if (this.criteria.walkabilityScore < 3) return 'Car Required (1-2)';
+    if (this.criteria.walkabilityScore > 7) return 'Highly Walkable (8-10)';
+    return 'Mixed Transport (3-7)';
   }
 }
