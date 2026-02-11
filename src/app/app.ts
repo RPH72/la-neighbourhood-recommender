@@ -8,5 +8,5 @@ import { Layout } from "./layout/layout/layout";
   styleUrl: './app.css'
 })
 export class App {
-  protected readonly title = signal('CyL');
+  protected readonly title = signal('LA Neighbourhood Recommender');
 }

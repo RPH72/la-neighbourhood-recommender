@@ -39,6 +39,7 @@
             <div class="space-y-3">
               <p class="text-sm text-gray-300">{{ zone.justification.score }}</p>
 
+              @if (zone.justification.binaryMatches.length > 0) {
               <div class="bg-gray-700/30 p-3 rounded-lg border border-gray-600">
                 <h5 class="text-sm font-semibold text-orange-300 mb-2">Required Filters</h5>
                 <ul class="list-none space-y-1 text-xs text-gray-300">
@@ -47,6 +48,7 @@
                   }
                 </ul>
               </div>
+              }
 
               @if (zone.justification.matchSummary.length > 0) {
                 <div class="bg-green-900/20 p-3 rounded-lg border border-green-700/30">

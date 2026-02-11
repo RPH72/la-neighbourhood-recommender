@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { SearchCriteria } from '../models/search-criteria'; // Asumimos esta ruta
+import { SearchCriteria } from '../models/search-criteria';
 
 /**
  * Interface that represents the detailed justification structure
@@ -21,7 +21,7 @@ export interface ZoneResult {
   name: string;
   coordinates: [number, number]; // [lat, lng]
   score: number;
-  justification: Justification; // Uses the new justification interface
+  justification: Justification;
 }
 
 @Injectable({
@@ -30,7 +30,6 @@ export interface ZoneResult {
 export class RecommendationService {
   private http = inject(HttpClient);
 
-  // Make sure this URL matches your Node.js server port
   private apiUrl = 'http://localhost:3000/api/recommend';
 
   public results = signal<ZoneResult[]>([]);
