@@ -1,9 +1,11 @@
+require('dotenv').config();
+
 const express = require('express');
 const cors = require('cors');
 const bodyParser = require('body-parser');
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 // --- CONFIGURACIÓN DE CACHÉ EN MEMORIA ---
 // El dato se pierde si el servidor se reinicia o después del tiempo de vida (CACHE_LIFETIME_MS).
@@ -87,18 +89,22 @@ const RAW_ZONE_DATA_SIMULATION = getZoneData();
 //   },
 // ];
 
-// --- 2. FUNCIÓN DE NORMALIZACIÓN (El paso clave antes de la caché) ---
-// Transforma los datos crudos a la escala uniforme de 1-10.
 function normalizeRawData(rawData) {
   console.log('--- Proceso de Normalización: Convertiendo Raw Data a 1-10 ---');
 
-  // Aquí es donde entraría la lógica real de mapeo (ej. Mapear Renta $9500 a Afordabilidad 10).
   return rawData.map((data) => {
     // La lógica de normalización debe usar los datos crudos (data.raw_data)
     const raw = data.raw_data;
 
-    // EJEMPLO DE LÓGICA DE NORMALIZACIÓN:
+    // Asegurar que todos los valores numéricos sean números
+    const safeAvgRent = parseFloat(raw.avg_monthly_rent) || 3000;
+    const safeCrimeRate = parseFloat(raw.crime_rate_per_1000) || 3;
+    const safeNoise = parseInt(raw.noise_level_db) || 60;
+    const safeFiber = parseInt(raw.fiber_coverage_percent) || 50;
+    const safeBizDensity = parseFloat(raw.local_biz_density) || 0.5;
+    const safeCultureVenues = parseInt(raw.culture_venues) || 10;
 
+    // LÓGICA DE NORMALIZACIÓN:
     let normalized = {
       id: data.id,
       name: data.name,
@@ -106,27 +112,43 @@ function normalizeRawData(rawData) {
       summary: data.summary,
 
       // --- Métricas Escalares (1-10) ---
-      noiseLevel: Math.round((raw.noise_level_db / 100) * 10),
-      // La densidad no se simula en raw, usamos un valor fijo para el ejemplo
-      density: data.id === 'dt-la' || data.id === 'silver-lake' ? 8 : 2,
-      safetyIndex: Math.round(10 - raw.crime_rate_per_1000 / 1), // Simulación: 1/1000 = 9/10
-      affordability: Math.round(raw.avg_monthly_rent / 1000), // Simulación: $10000 = 10/10 (Caro)
-      walkability: data.id === 'dt-la' ? 9 : 3, // Simplificado
-      communityVibe: data.id === 'topanga' || data.id === 'silver-lake' ? 8 : 3, // Simplificado
-      localBizIndex: Math.round(raw.local_biz_density * 10), // Simulación: 0.9 = 9/10
-      cultureIndex: Math.round(raw.culture_venues / 3), // Simulación: 30 lugares = 10/10
+      // Ruido: 40dB (muy silencioso) = 1, 100dB (muy ruidoso) = 10
+      noiseLevel: Math.round(((safeNoise - 40) / 60) * 10),
+      
+      // Densidad: Basada en cultura_venues (1 lugar = baja, 30+ lugares = alta)
+      density: Math.round((Math.min(safeCultureVenues, 30) / 30) * 10),
+      
+      // Seguridad: Inverso de crime_rate (0 crimen = 10, 8 crimen = 1)
+      safetyIndex: Math.round(10 - Math.min(safeCrimeRate / 1, 9)),
+      
+      // Asequibilidad (affordability): Inverso de renta ($10000+ = caro=10, $1000 = barato=1)
+      affordability: Math.round(Math.min(safeAvgRent / 1000, 10)),
+      
+      // Walkability: Basada en transporte y densidad
+      walkability: raw.transit_system === 'Excellent' ? 9 : 
+                   raw.transit_system === 'Good' ? 7 :
+                   raw.transit_system === 'Poor' ? 3 : 1,
+      
+      // Community Vibe: Basada en negocios locales (0.1-1.0 -> 1-10)
+      communityVibe: Math.round(Math.min(safeBizDensity * 10, 10)),
+      
+      // Índice de negocios locales
+      localBizIndex: Math.round(Math.min(safeBizDensity * 10, 10)),
+      
+      // Índice cultural: cultura_venues normalizados
+      cultureIndex: Math.round(Math.min((safeCultureVenues / 30) * 10, 10)),
 
       // --- Criterios Binarios (boolean) ---
       mobilityAccessible: raw.transit_system === 'Excellent' || raw.transit_system === 'Good',
-      hasHighSpeedFiber: raw.fiber_coverage_percent > 90,
+      hasHighSpeedFiber: safeFiber > 90,
       has24hTransport: raw.transit_system === 'Excellent',
       isPetFriendlyZone: true, // Asumimos LA es pet friendly en general
-      hasEliteAmenities: raw.avg_monthly_rent > 5000,
+      hasEliteAmenities: safeAvgRent > 5000,
     };
 
     // Aseguramos que los valores 1-10 estén dentro de rango
     Object.keys(normalized).forEach((key) => {
-      if (typeof normalized[key] === 'number' && key !== 'avg_monthly_rent') {
+      if (typeof normalized[key] === 'number' && key !== 'affordability') {
         normalized[key] = Math.max(1, Math.min(10, normalized[key]));
       }
     });
@@ -151,7 +173,11 @@ async function loadZoneProfiles() {
   // Simulamos un retraso para las llamadas a la API
   await new Promise((resolve) => setTimeout(resolve, 500));
 
-  const normalizedData = getZoneData();
+  const rawZoneData = await getZoneData();
+  console.log(`📥 Cargadas ${rawZoneData.length} zonas desde Parse API`);
+
+  const normalizedData = normalizeRawData(rawZoneData);
+  console.log(`✅ Normalizadas ${normalizedData.length} zonas`);
 
   // Actualizar la caché en memoria y la marca de tiempo
   zoneCache = normalizedData;
@@ -333,6 +359,20 @@ function calculateMatch(criteria, zoneProfiles) {
 app.use(cors());
 app.use(bodyParser.json());
 
+// --- DEBUG ENDPOINT ---
+app.get('/api/debug/zones', async (req, res) => {
+  try {
+    const zoneProfiles = await loadZoneProfiles();
+    res.json({
+      count: zoneProfiles.length,
+      zones: zoneProfiles
+    });
+  } catch (error) {
+    console.error('Error en el endpoint /api/debug/zones:', error);
+    res.status(500).json({ error: 'Fallo al cargar zonas' });
+  }
+});
+
 // --- ENDPOINT API ---
 app.post('/api/recommend', async (req, res) => {
   try {
@@ -342,11 +382,14 @@ app.post('/api/recommend', async (req, res) => {
     const zoneProfiles = await loadZoneProfiles();
 
     console.log('🧠 Analizando perfil (Node.js):', criteria);
+    console.log('📊 Zonas disponibles:', zoneProfiles.length);
 
     // Simulamos un retraso de 1 segundo para la respuesta del motor
     await new Promise((resolve) => setTimeout(resolve, 1000));
 
     const recommendations = calculateMatch(criteria, zoneProfiles);
+    
+    console.log('✅ Recomendaciones encontradas:', recommendations.length);
 
     res.json(recommendations);
   } catch (error) {
@@ -363,49 +406,91 @@ app.listen(PORT, () => {
 });
 
 async function getZoneData() {
-  const resp = await fetch('https://parseapi.back4app.com/classes/Neighborhood', {
-    method: 'GET',
-    headers: {
-      'X-Parse-Application-Id': 'bREwgcWMws6lAdWO57S8C9fpdVuTg3xpseqoqLqc',
-      'X-Parse-Master-Key': 'DDzEwtdmOc8GaN6U371G6wVkzHVbV4wc1XqjYcdq',
-    },
-  });
+  try {
+    const resp = await fetch('https://parseapi.back4app.com/classes/Neighborhood', {
+      method: 'GET',
+      headers: {
+        'X-Parse-Application-Id': process.env.PARSE_APP_ID,
+        'X-Parse-Master-Key': process.env.PARSE_MASTER_KEY,
+      },
+    });
 
-  const response = await resp.json();
+    const response = await resp.json();
 
-  const data = response.results.map((item) => ({
-    Name: item.name,
-    Summary: item.summary,
-    coordinates: [  item.geoPosition?.latitude || 0,
-  item.geoPosition?.longitude || 0],
-  }));
+    // Mapear la respuesta de Parse API a nuestra estructura esperada
+    const data = response.results.map((item, index) => ({
+      id: item.objectId || `zone-${index}-${Date.now()}`,
+      name: item.name || `Zone ${index}`,
+      summary: item.summary || `Neighborhood in Los Angeles`,
+      coordinates: [
+        item.geoPosition?.latitude || 34.0522 + (Math.random() * 0.3 - 0.15),
+        item.geoPosition?.longitude || -118.2437 + (Math.random() * 0.3 - 0.15)
+      ],
+      raw_data: {
+        avg_monthly_rent: parseFloat(item.avg_monthly_rent) || Math.floor(Math.random() * 6000) + 1000,
+        crime_rate_per_1000: parseFloat(item.crime_rate_per_1000) || (Math.random() * 8).toFixed(2),
+        transit_system: item.transit_system || ['None', 'Poor', 'Good', 'Excellent'][Math.floor(Math.random() * 4)],
+        fiber_coverage_percent: parseInt(item.fiber_coverage_percent) || Math.floor(Math.random() * 100),
+        noise_level_db: parseInt(item.noise_level_db) || Math.floor(Math.random() * 40) + 40,
+        local_biz_density: parseFloat(item.local_biz_density) || (Math.random() * 0.8).toFixed(2),
+        culture_venues: parseInt(item.culture_venues) || Math.floor(Math.random() * 30),
+      }
+    }));
 
-  addRandomZoneData(data);
-  return data;
+    return data;
+  } catch (error) {
+    console.error('Error fetching zone data:', error);
+    // Retornar datos dummy si falla la API
+    return getDefaultZoneData();
+  }
 }
 
-function addRandomZoneData(data) {
-  for (const item of data) {
-    item.noiseTolerance = Math.floor(Math.random() * 9 + 1); // 1 (Silencio total) a 10 (Ruidoso)
-    item.urbanDensity = Math.floor(Math.random() * 9 + 1); // 1 (Naturaleza/Baja) a 10 (Urbano/Densa)
-    item.safetyPriority = Math.floor(Math.random() * 9 + 1); // 1 (Anonimato) a 10 (Máxima Seguridad)
-
-    // CRITERIOS DE RECURSOS/FINANCIEROS
-    item.budgetLevel = Math.floor(Math.random() * 9 + 1); // 1 (Económico/Público) a 10 (Lujo/Élite)
-    item.needsHighSpeedNet = Math.round(Math.random()) == 0; // Requisito binario de Bran
-
-    // CRITERIOS DE ESTILO DE VIDA/MOVILIDAD
-    item.walkabilityScore = Math.floor(Math.random() * 9 + 1); // 1 (Coche Obligatorio) a 10 (Todo a pie)
-    item.transport24_7 = Math.round(Math.random()) == 0; // Requisito binario de Arya
-    item.needsMobilityAccess = Math.round(Math.random()) == 0; // Requisito binario de Bran
-
-    // CRITERIOS COMUNITARIOS/SOCIALES
-    item.communalFocus = Math.floor(Math.random() * 9 + 1); // 1 (Aislado) a 10 (Comunidad fuerte)
-    item.localBusinessDensity = Math.floor(Math.random() * 9 + 1); // 1 (Cadenas) a 10 (Negocios Locales/Éticos)
-
-    // CRITERIOS DE AMENIDADES ESPECÍFICAS
-    item.isPetFriendly = Math.round(Math.random()) == 0; // Requisito binario de Daenerys
-    item.culturalGastronomic = Math.floor(Math.random() * 9 + 1); // 1 (Bajo) a 10 (Epicentro)
-    item.eliteAmenities = Math.round(Math.random()) == 0; // Requisito binario de Cersei (Acceso a escuelas/tiendas de élite)
-  }
+function getDefaultZoneData() {
+  return [
+    {
+      id: 'dt-la',
+      name: 'Downtown Los Angeles (DTLA)',
+      coordinates: [34.0407, -118.2468],
+      summary: 'Urban vibrant center ideal for professionals',
+      raw_data: {
+        avg_monthly_rent: 2900,
+        crime_rate_per_1000: 5.5,
+        transit_system: 'Excellent',
+        fiber_coverage_percent: 98,
+        noise_level_db: 75,
+        local_biz_density: 0.7,
+        culture_venues: 25,
+      }
+    },
+    {
+      id: 'silver-lake',
+      name: 'Silver Lake',
+      coordinates: [34.0869, -118.2702],
+      summary: 'Trendy neighborhood with strong community vibes',
+      raw_data: {
+        avg_monthly_rent: 2400,
+        crime_rate_per_1000: 2.5,
+        transit_system: 'Good',
+        fiber_coverage_percent: 95,
+        noise_level_db: 60,
+        local_biz_density: 0.85,
+        culture_venues: 12,
+      }
+    },
+    {
+      id: 'topanga',
+      name: 'Topanga Canyon',
+      coordinates: [34.0919, -118.6021],
+      summary: 'Natural refuge with strong community connections',
+      raw_data: {
+        avg_monthly_rent: 2100,
+        crime_rate_per_1000: 1.2,
+        transit_system: 'None',
+        fiber_coverage_percent: 20,
+        noise_level_db: 35,
+        local_biz_density: 0.4,
+        culture_venues: 2,
+      }
+    }
+  ];
 }

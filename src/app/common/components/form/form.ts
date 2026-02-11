@@ -21,18 +21,18 @@ export class Form {
 
   isLoading = this.recommendationService.isLoading;
 
-  // Criterios iniciales
+  // Criterios iniciales - More permissive by default
   criteria: SearchCriteria = {
     // CRITERIOS DE AISLAMIENTO/ENTORNO
     noiseTolerance: 5, urbanDensity: 5, safetyPriority: 8,
     // CRITERIOS DE RECURSOS/FINANCIEROS
-    budgetLevel: 5, needsHighSpeedNet: true,
+    budgetLevel: 5, needsHighSpeedNet: false,
     // CRITERIOS DE ESTILO DE VIDA/MOVILIDAD
-    walkabilityScore: 7, transport24_7: true, needsMobilityAccess: false,
+    walkabilityScore: 7, transport24_7: false, needsMobilityAccess: false,
     // CRITERIOS COMUNITARIOS/SOCIALES
     communalFocus: 6, localBusinessDensity: 8,
     // CRITERIOS DE AMENIDADES ESPECÍFICAS
-    isPetFriendly: true, culturalGastronomic: 7, eliteAmenities: false,
+    isPetFriendly: false, culturalGastronomic: 7, eliteAmenities: false,
   };
 
   get isFormValid(): boolean {
